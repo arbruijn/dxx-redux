@@ -107,9 +107,14 @@ void draw_powerup(object *obj)
 		g3s_lrgb lrgb = { light, light, light };
 		int vclip_num = obj->rtype.vclip_info.vclip_num;
 
-		angles.p = obj->id == POW_LASER ||
-			(obj->id >= POW_VULCAN_WEAPON && obj->id <= POW_FUSION_WEAPON) ?
-			F1_0 / 4 - F1_0 / 20 : F1_0 * 7 / 8;
+		if (obj->id == POW_EXTRA_LIFE || obj->id == POW_ENERGY == obj->id == POW_SHIELD_BOOST ||
+			obj->id == POW_CLOAK || obj->id == POW_INVULNERABILITY) {
+			angles.p = 0;
+		} else { 
+			angles.p = obj->id == POW_LASER ||
+				(obj->id >= POW_VULCAN_WEAPON && obj->id <= POW_FUSION_WEAPON) ?
+				F1_0 / 4 - F1_0 / 20 : F1_0 * 7 / 8;
+		}
 		angles.b = 0;
 		angles.h = (fixang)
 			(GameTime64 * F1_0 / (Vclip[vclip_num].num_frames * Vclip[vclip_num].frame_time));
