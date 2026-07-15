@@ -168,7 +168,8 @@ enum modelnums {
 	model_earthshakerchild,
 	model_laser5_outer,
 	model_laser6_outer,
-	model_pow_smartmine
+	model_pow_shield,
+	model_pow_energy
 };
 
 const char *xmodelnames[] = {
@@ -220,7 +221,9 @@ const char *xmodelnames[] = {
 	"superlaser.ase",
 	"eshakersub.ase",
 	"laser5.ase",
-	"laser6.ase"
+	"laser6.ase",
+	"shield.ase",
+	"energy.ase"
 };
 
 #define NUM_XMODELS ((int)(sizeof(xmodelnames) / sizeof(xmodelnames[0])))
@@ -395,8 +398,6 @@ short xmodel_polyobj_xlate[] = {
 };
 
 enum {
-	model_pow_energy = -1,
-	model_pow_shield = -1,
 	model_pow_radar_powerups = -1,
 	model_pow_full_map_old = -1,
 	model_pow_turbo = -1,

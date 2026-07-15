@@ -74,7 +74,9 @@ enum modelnums {
 	model_pow_bluekey,
 	model_pow_redkey,
 	model_pow_goldkey,
-	model_pow_vulcanammo
+	model_pow_vulcanammo,
+	model_pow_shield,
+	model_pow_energy
 };
 
 const char *xmodelnames[] = {
@@ -105,10 +107,8 @@ const char *xmodelnames[] = {
 	"redkey.ase",
 	"goldkey.ase",
 	"vulcanammo.ase",
-	"concussion.ase",
-	"homer.ase",
-	"smartmsl.ase",
-	"mega.ase"
+	"shield.ase",
+	"energy.ase"
 };
 
 #define NUM_XMODELS ((int)(sizeof(xmodelnames) / sizeof(xmodelnames[0])))
@@ -195,8 +195,6 @@ short xmodel_polyobj_xlate[] = {
 };
 
 enum {
-	model_pow_energy = -1,
-	model_pow_shield = -1,
 	model_pow_radar_robots = -1,
 	model_pow_radar_powerups = -1,
 	model_pow_full_map = -1,
