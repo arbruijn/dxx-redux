@@ -1206,8 +1206,8 @@ int sort_func(sort_item *a,sort_item *b)
 
 	delta_dist = a->dist - b->dist;
 
-	if (!GameCfg.ClassicDepth || (Game_mode & GM_MULTI))
-		return delta_dist;
+	//if (!GameCfg.ClassicDepth || (Game_mode & GM_MULTI))
+	//	return delta_dist;
 
 	obj_a = &Objects[a->objnum];
 	obj_b = &Objects[b->objnum];

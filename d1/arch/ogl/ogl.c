@@ -1131,6 +1131,21 @@ void ogl_toggle_depth_test(int enable)
 		glDisable(GL_DEPTH_TEST);
 }
 
+/*
+ * bias depth slightly so billboard-style explosions stay visible against
+ * nearby geometry.
+ */
+void ogl_set_zbias(float z_bias)
+{
+	if (z_bias != 0.0f) {
+		glEnable(GL_POLYGON_OFFSET_FILL);
+		glPolygonOffset(0.0f, z_bias);
+	} else {
+		glDisable(GL_POLYGON_OFFSET_FILL);
+		glPolygonOffset(0.0f, 0.0f);
+	}
+}
+
 /* 
  * set blending function
  */

@@ -492,7 +492,7 @@ void draw_polygon_object(object *obj)
 
 			if (
 #ifndef OGL // in software rendering must draw inner model last
-				1
+				1 &&
 #else
 				GameCfg.ClassicDepth &&
 #endif

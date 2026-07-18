@@ -50,6 +50,9 @@ COPYRIGHT 1993-1998 PARALLAX SOFTWARE CORPORATION.  ALL RIGHTS RESERVED.
 #include "fuelcen.h"
 #include "cntrlcen.h"
 #include "gameseg.h"
+#ifdef OGL
+#include "ogl_init.h"
+#endif
 
 #define EXPLOSION_SCALE fl2f(2.5)		//explosion is the obj size times this  
 
@@ -353,7 +356,15 @@ object *object_create_debris(object *parent, int subobj_num)
 void draw_fireball(object *obj)
 {
 	if ( obj->lifeleft > 0 )
+	{
+#ifdef OGL
+		ogl_set_zbias(-f2fl(obj->size));
+#endif
 		draw_vclip_object(obj,obj->lifeleft,0, obj->id);
+#ifdef OGL
+		ogl_set_zbias(0.0f);
+#endif
+	}
 
 }
 
@@ -1425,4 +1436,3 @@ void do_exploding_wall_frame()
 	}
 
 }
-
