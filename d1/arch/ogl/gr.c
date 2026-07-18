@@ -525,7 +525,7 @@ const char *gl_vendor, *gl_renderer, *gl_version, *gl_extensions;
 #ifndef OGLES
 static void ogl_debug_callback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message, const void *userParam)
 {
-	con_printf(CON_NORMAL, "OpenGL debug: %s\n", message);
+	con_printf(CON_NORMAL, "OpenGL debug (%x, %x, %x, %x): %s\n", source, type, id, severity, message);
 }
 #endif
 
@@ -537,7 +537,7 @@ void ogl_get_verinfo(void)
 	gl_version = (const char *) glGetString (GL_VERSION);
 	gl_extensions = (const char *) glGetString (GL_EXTENSIONS);
 
-	con_printf(CON_VERBOSE, "OpenGL: vendor: %s\nOpenGL: renderer: %s\nOpenGL: version: %s\n",gl_vendor,gl_renderer,gl_version);
+	con_printf(CON_NORMAL, "OpenGL: vendor: %s\nOpenGL: renderer: %s\nOpenGL: version: %s\n",gl_vendor,gl_renderer,gl_version);
 
 	glEnable(GL_DEBUG_OUTPUT);
 	glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
