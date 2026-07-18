@@ -90,6 +90,7 @@ int ogl_rgb_internalformat = GL_RGB;
 int ogl_rgba_internalformat = GL_RGBA8;
 int ogl_rgb_internalformat = GL_RGB8;
 #endif
+static float ogl_zbias = 0.0f;
 GLfloat *sphere_va = NULL, *circle_va = NULL, *disk_va = NULL;
 GLfloat *secondary_lva[3]={NULL, NULL, NULL};
 int r_polyc,r_tpolyc,r_bitmapc,r_ubitbltc,r_upixelc;
@@ -103,6 +104,29 @@ ogl_texture ogl_texture_list[OGL_TEXTURE_LIST_SIZE];
 int ogl_texture_list_cur;
 
 static inline float minf(float x, float y) { return x < y ? x : y; }
+
+/*
+ * Apply the same camera-space depth bias used by Piccu's renderer.  D1's
+ * OpenGL paths submit camera-space coordinates instead of projected screen
+ * coordinates, so compensate x/y to keep the original screen position.
+ */
+static void ogl_apply_zbias(GLfloat *x, GLfloat *y, GLfloat *z)
+{
+	float depth = *z;
+
+	if (ogl_zbias != 0.0f && depth > 0.0f) {
+		float biased_depth = depth + ogl_zbias;
+
+		if (biased_depth > 0.0f) {
+			float screen_scale = biased_depth / depth;
+			*x *= screen_scale;
+			*y *= screen_scale;
+			depth = biased_depth;
+		}
+	}
+
+	*z = -depth;
+}
 
 /* some function prototypes */
 
@@ -385,7 +409,24 @@ bool g3_draw_line(g3s_point *p0,g3s_point *p1)
 	int c;
 	GLfloat color_r, color_g, color_b;
 	GLfloat color_array[] = { 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0 };
-	GLfloat vertex_array[] = { f2glf(p0->p3_vec.x),f2glf(p0->p3_vec.y),-f2glf(p0->p3_vec.z), f2glf(p1->p3_vec.x),f2glf(p1->p3_vec.y),-f2glf(p1->p3_vec.z) };
+	GLfloat vertex_array[6];
+	GLfloat x, y, z;
+
+	x = f2glf(p0->p3_vec.x);
+	y = f2glf(p0->p3_vec.y);
+	z = f2glf(p0->p3_vec.z);
+	ogl_apply_zbias(&x, &y, &z);
+	vertex_array[0] = x;
+	vertex_array[1] = y;
+	vertex_array[2] = z;
+
+	x = f2glf(p1->p3_vec.x);
+	y = f2glf(p1->p3_vec.y);
+	z = f2glf(p1->p3_vec.z);
+	ogl_apply_zbias(&x, &y, &z);
+	vertex_array[3] = x;
+	vertex_array[4] = y;
+	vertex_array[5] = z;
   
 	c=grd_curcanv->cv_color;
 	glEnableClientState(GL_VERTEX_ARRAY);
@@ -729,9 +770,14 @@ bool g3_draw_poly(int nv,g3s_point **pointlist)
 		color_array[index4+1]  = color_g;
 		color_array[index4+2]  = color_b;
 		color_array[index4+3]  = color_a;
-		vertex_array[index3]   = f2glf(pointlist[c]->p3_vec.x);
-		vertex_array[index3+1] = f2glf(pointlist[c]->p3_vec.y);
-		vertex_array[index3+2] = -f2glf(pointlist[c]->p3_vec.z);
+		GLfloat x = f2glf(pointlist[c]->p3_vec.x);
+		GLfloat y = f2glf(pointlist[c]->p3_vec.y);
+		GLfloat z = f2glf(pointlist[c]->p3_vec.z);
+
+		ogl_apply_zbias(&x, &y, &z);
+		vertex_array[index3]   = x;
+		vertex_array[index3+1] = y;
+		vertex_array[index3+2] = z;
 	}
 
 	glVertexPointer(3, GL_FLOAT, 0, vertex_array);
@@ -796,10 +842,14 @@ bool g3_draw_tmap(int nv,g3s_point **pointlist,g3s_uvl *uvl_list,g3s_lrgb *light
 		index2 = c * 2;
 		index3 = c * 3;
 		index4 = c * 4;
-		
-		vertex_array[index3]     = f2glf(pointlist[c]->p3_vec.x);
-		vertex_array[index3+1]   = f2glf(pointlist[c]->p3_vec.y);
-		vertex_array[index3+2]   = -f2glf(pointlist[c]->p3_vec.z);
+		GLfloat x = f2glf(pointlist[c]->p3_vec.x);
+		GLfloat y = f2glf(pointlist[c]->p3_vec.y);
+		GLfloat z = f2glf(pointlist[c]->p3_vec.z);
+
+		ogl_apply_zbias(&x, &y, &z);
+		vertex_array[index3]     = x;
+		vertex_array[index3+1]   = y;
+		vertex_array[index3+2]   = z;
 		if (tmap_drawer_ptr == draw_tmap_flat) {
 			color_array[index4]      = 0;
 			color_array[index4+1]    = color_array[index4];
@@ -918,9 +968,14 @@ bool g3_draw_tmap_2(int nv, g3s_point **pointlist, g3s_uvl *uvl_list, g3s_lrgb *
 		color_array[index4+2]    = bmbot->bm_flags & BM_FLAG_NO_LIGHTING ? 1.0 : minf(1.0, f2glf(light_rgb[c].b));
 		color_array[index4+3]    = (grd_curcanv->cv_fade_level >= GR_FADE_OFF)?1.0:(1.0 - (float)grd_curcanv->cv_fade_level / ((float)GR_FADE_LEVELS - 1.0));
 		
-		vertex_array[index3]     = f2glf(pointlist[c]->p3_vec.x);
-		vertex_array[index3+1]   = f2glf(pointlist[c]->p3_vec.y);
-		vertex_array[index3+2]   = -f2glf(pointlist[c]->p3_vec.z);
+		GLfloat x = f2glf(pointlist[c]->p3_vec.x);
+		GLfloat y = f2glf(pointlist[c]->p3_vec.y);
+		GLfloat z = f2glf(pointlist[c]->p3_vec.z);
+
+		ogl_apply_zbias(&x, &y, &z);
+		vertex_array[index3]     = x;
+		vertex_array[index3+1]   = y;
+		vertex_array[index3+2]   = z;
 	}
 	
 #ifndef OGL_MERGE
@@ -1021,9 +1076,14 @@ bool g3_draw_bitmap_full(vms_vector *pos,fix width,fix height,grs_bitmap *bm,
 		color_array[i*4+2]  = b;
 		color_array[i*4+3]  = (grd_curcanv->cv_fade_level >= GR_FADE_OFF)?1.0:(1.0 - (float)grd_curcanv->cv_fade_level / ((float)GR_FADE_LEVELS - 1.0));
 		
-		vertex_array[i*3]   = f2glf(pv.x);
-		vertex_array[i*3+1] = f2glf(pv.y);
-		vertex_array[i*3+2] = -f2glf(pv.z);
+		GLfloat x = f2glf(pv.x);
+		GLfloat y = f2glf(pv.y);
+		GLfloat z = f2glf(pv.z);
+
+		ogl_apply_zbias(&x, &y, &z);
+		vertex_array[i*3]   = x;
+		vertex_array[i*3+1] = y;
+		vertex_array[i*3+2] = z;
 	}
 	glVertexPointer(3, GL_FLOAT, 0, vertex_array);
 	glColorPointer(4, GL_FLOAT, 0, color_array);
@@ -1137,13 +1197,7 @@ void ogl_toggle_depth_test(int enable)
  */
 void ogl_set_zbias(float z_bias)
 {
-	if (z_bias != 0.0f) {
-		glEnable(GL_POLYGON_OFFSET_FILL);
-		glPolygonOffset(0.0f, z_bias);
-	} else {
-		glDisable(GL_POLYGON_OFFSET_FILL);
-		glPolygonOffset(0.0f, 0.0f);
-	}
+	ogl_zbias = z_bias;
 }
 
 /* 
