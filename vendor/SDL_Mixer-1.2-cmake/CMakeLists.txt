@@ -46,13 +46,21 @@ pkg_check_modules(OGG REQUIRED IMPORTED_TARGET ogg)
 pkg_check_modules(VORBISFILE REQUIRED IMPORTED_TARGET vorbisfile)
 pkg_check_modules(FLAC REQUIRED IMPORTED_TARGET flac)
 pkg_check_modules(LIBMPG123 REQUIRED IMPORTED_TARGET libmpg123)
-pkg_check_modules(FLUIDSYNTH REQUIRED IMPORTED_TARGET fluidsynth)
+# MIDI playback (FluidSynth) is required, except on Windows where it is not
+# used at all (a host FluidSynth must not leak into a cross build).
+if(NOT WIN32)
+	pkg_check_modules(FLUIDSYNTH REQUIRED IMPORTED_TARGET fluidsynth)
+endif()
 # The *_DYNAMIC macros (OGG_DYNAMIC, FLAC_DYNAMIC, MPG123_DYNAMIC,
 # FLUIDSYNTH_DYNAMIC) are intentionally not defined: the codec libraries below
 # are linked directly instead of being loaded with SDL_LoadObject().
 target_compile_definitions(SDL_mixer-1.2-cmake PRIVATE
-	WAV_MUSIC OGG_MUSIC MP3_MUSIC FLAC_MUSIC
-	MID_MUSIC USE_FLUIDSYNTH_MIDI)
+	WAV_MUSIC OGG_MUSIC MP3_MUSIC FLAC_MUSIC)
+if(FLUIDSYNTH_FOUND)
+	target_compile_definitions(SDL_mixer-1.2-cmake PRIVATE
+		MID_MUSIC USE_FLUIDSYNTH_MIDI)
+	target_link_libraries(SDL_mixer-1.2-cmake PUBLIC PkgConfig::FLUIDSYNTH)
+endif()
 
 target_include_directories(SDL_mixer-1.2-cmake PRIVATE ${SDL_INCLUDE_DIRS})
 target_link_libraries(SDL_mixer-1.2-cmake PUBLIC
@@ -61,8 +69,7 @@ target_link_libraries(SDL_mixer-1.2-cmake PUBLIC
 	#PkgConfig::VORBIS
 	PkgConfig::VORBISFILE
 	PkgConfig::FLAC
-	PkgConfig::LIBMPG123
-	PkgConfig::FLUIDSYNTH)
+	PkgConfig::LIBMPG123)
 
 #target_include_directories(
 #	SDL_mixer-1.2-cmake PUBLIC

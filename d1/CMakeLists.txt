@@ -13,7 +13,7 @@ option(UDP "Enable UDP support [default: ON]" ON)
 option(TRACKER "Enable Tracker support (requires UDP) [default: ON]" ON)
 option(PNG "Build with PNG support for screenshots and textures [default: ON]" ON)
 option(OPENGLMERGE "Use an OpenGL shader for texmerge [default: ON]" ON)
-option(VENDORED_SDL12_COMPAT "Build SDL 1.2 from vendor/sdl12-compat (requires SDL2) [default: OFF]" OFF)
+option(VENDORED_SDL12_COMPAT "Build SDL 1.2 from vendor/sdl12-compat (requires SDL2) [default: ON]" ON)
 
 set(CMAKE_C_FLAGS_MINSIZEREL "${CMAKE_C_FLAGS_MINSIZEREL} -DRELEASE")
 set(CMAKE_C_FLAGS_RELEASE "${CMAKE_C_FLAGS_RELEASE} -DRELEASE")

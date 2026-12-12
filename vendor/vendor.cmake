@@ -3,6 +3,27 @@
 # Include after the options are declared and before any find_package(SDL).
 set(DXX_VENDOR_DIR "${CMAKE_CURRENT_LIST_DIR}")
 
+# Libraries built by vendor/fetch-deps.sh --build (SDL2, ogg, vorbisfile, flac,
+# mpg123, fluidsynth, physfs, zlib, libpng, glew) are used in preference to the system ones when present.
+set(DXX_VENDOR_DEPS_PREFIX "${DXX_VENDOR_DIR}/deps/install")
+if(CMAKE_CROSSCOMPILING AND CMAKE_C_COMPILER)
+    # fetch-deps.sh installs cross builds into install-<compiler triplet>
+    get_filename_component(_dxx_cc "${CMAKE_C_COMPILER}" NAME)
+    string(REGEX REPLACE "(-gcc|-cc|-clang)(\\.exe)?$" "" _dxx_triplet "${_dxx_cc}")
+    set(DXX_VENDOR_DEPS_PREFIX "${DXX_VENDOR_DIR}/deps/install-${_dxx_triplet}")
+endif()
+if(IS_DIRECTORY "${DXX_VENDOR_DEPS_PREFIX}")
+    message(STATUS "Using libraries from ${DXX_VENDOR_DEPS_PREFIX}")
+    list(PREPEND CMAKE_PREFIX_PATH "${DXX_VENDOR_DEPS_PREFIX}")
+    if(DEFINED ENV{PKG_CONFIG_PATH} AND NOT "$ENV{PKG_CONFIG_PATH}" STREQUAL "")
+        set(ENV{PKG_CONFIG_PATH} "${DXX_VENDOR_DEPS_PREFIX}/lib/pkgconfig:$ENV{PKG_CONFIG_PATH}")
+    else()
+        set(ENV{PKG_CONFIG_PATH} "${DXX_VENDOR_DEPS_PREFIX}/lib/pkgconfig")
+    endif()
+    # sdl12-compat dlopen()s SDL2 at runtime, so the directory must be in the RPATH.
+    list(APPEND CMAKE_BUILD_RPATH "${DXX_VENDOR_DEPS_PREFIX}/lib")
+endif()
+
 if(VENDORED_SDL12_COMPAT)
     set(SDL12_STATIC ON CACHE BOOL "" FORCE)
     set(SDL12DEVEL OFF CACHE BOOL "" FORCE)

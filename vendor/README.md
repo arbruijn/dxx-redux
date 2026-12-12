@@ -17,9 +17,17 @@ binary archives removed, since the CMake
 build uses system libraries (pkg-config) instead.
 
 Options (d1 and d2): `VENDORED_SDL12_COMPAT` builds SDL 1.2 on top of SDL2
-using sdl12-compat. SDL_mixer 1.2 is always built from source when `SDLMIXER`
+using sdl12-compat (default ON). SDL_mixer 1.2 is always built from source when `SDLMIXER`
 is ON.
 
 Both are linked statically into the game (`SDL12_STATIC` / `SDL_MIXER_STATIC`
 options, added to the vendored CMakeLists and forced ON by `vendor.cmake`).
 sdl12-compat still loads the SDL2 shared library at runtime.
+
+## Newer SDL2 / codec libraries
+
+`vendor/fetch-deps.sh` downloads pinned versions of SDL2, libogg, libvorbis, FLAC,
+mpg123, FluidSynth, PhysFS, zlib, libpng and GLEW into `vendor/deps/src` (`--latest` uses the newest upstream releases); with `--build` it also
+builds and installs them into `vendor/deps/install`. If that directory exists
+the d1/d2 CMake builds use it instead of the system libraries (delete it to
+go back; `fetch-deps.sh --clean` does that and also removes build directories). `vendor/deps` is git-ignored.
