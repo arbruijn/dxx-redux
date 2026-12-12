@@ -24,8 +24,34 @@ if(IS_DIRECTORY "${DXX_VENDOR_DEPS_PREFIX}")
     list(APPEND CMAKE_BUILD_RPATH "${DXX_VENDOR_DEPS_PREFIX}/lib")
 endif()
 
+# Windows: the shared libraries built by fetch-deps.sh (DLLs in <prefix>/bin)
+# have to sit next to the executable.
+set(DXX_VENDOR_DLLS "")
+if(WIN32 AND IS_DIRECTORY "${DXX_VENDOR_DEPS_PREFIX}/bin")
+    file(GLOB DXX_VENDOR_DLLS "${DXX_VENDOR_DEPS_PREFIX}/bin/*.dll")
+endif()
+function(dxx_copy_vendor_dlls target)
+    set(_dlls ${DXX_VENDOR_DLLS})
+    if(WIN32 AND VENDORED_SDL12_COMPAT)
+        list(APPEND _dlls "$<TARGET_FILE:SDL>")  # SDL.dll (sdl12-compat)
+    endif()
+    if(_dlls)
+        add_custom_command(TARGET ${target} POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different ${_dlls} "$<TARGET_FILE_DIR:${target}>"
+            COMMENT "Copying vendored DLLs next to ${target}"
+            VERBATIM)
+        install(FILES ${_dlls} DESTINATION .)
+    endif()
+endfunction()
+
 if(VENDORED_SDL12_COMPAT)
-    set(SDL12_STATIC ON CACHE BOOL "" FORCE)
+    # sdl12-compat initializes itself (loads SDL2) from DllMain on Windows, which
+    # a static library never runs, so it stays a DLL there.
+    if(WIN32)
+        set(SDL12_STATIC OFF CACHE BOOL "" FORCE)
+    else()
+        set(SDL12_STATIC ON CACHE BOOL "" FORCE)
+    endif()
     set(SDL12DEVEL OFF CACHE BOOL "" FORCE)
     set(STATICDEVEL OFF CACHE BOOL "" FORCE)
     add_subdirectory("${DXX_VENDOR_DIR}/sdl12-compat" "${CMAKE_BINARY_DIR}/vendor/sdl12-compat")

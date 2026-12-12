@@ -111,7 +111,7 @@ if [ $clean -eq 1 ]; then
     else
         echo "$prefix does not exist"
     fi
-    for d in "$src"/*/build*; do
+    for d in "$src"/*/dxx-build*; do
         [ -d "$d" ] || continue
         log "removing $d"
         rm -rf -- "$d"
@@ -227,7 +227,7 @@ command -v ninja >/dev/null && gen=(-G Ninja)
 cmake_build() {
     local name=$1; shift
     log "building $name"
-    cmake -S "$src/$name/${SRC_SUBDIR:-.}" -B "$src/$name/build$bsuf" "${gen[@]}" \
+    cmake -S "$src/$name/${SRC_SUBDIR:-.}" -B "$src/$name/dxx-build$bsuf" "${gen[@]}" \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX="$prefix" \
         -DCMAKE_INSTALL_LIBDIR=lib \
@@ -237,8 +237,8 @@ cmake_build() {
         -DBUILD_SHARED_LIBS=ON \
         ${tc[@]+"${tc[@]}"} \
         "$@"
-    cmake --build "$src/$name/build$bsuf" --parallel "$jobs"
-    cmake --install "$src/$name/build$bsuf"
+    cmake --build "$src/$name/dxx-build$bsuf" --parallel "$jobs"
+    cmake --install "$src/$name/dxx-build$bsuf"
 }
 
 cmake_build sdl2 -DSDL_TEST=OFF -DSDL_TESTS=OFF
@@ -248,6 +248,13 @@ cmake_build libpng -DPNG_SHARED=ON -DPNG_STATIC=OFF -DPNG_TESTS=OFF -DPNG_TOOLS=
 SRC_SUBDIR=build/cmake cmake_build glew -DBUILD_UTILS=OFF
 cmake_build physfs -DPHYSFS_BUILD_STATIC=OFF -DPHYSFS_BUILD_SHARED=ON \
     -DPHYSFS_BUILD_TEST=OFF -DPHYSFS_BUILD_DOCS=OFF
+if [ "$target_system" = Windows ]; then
+    # libogg's win32/ogg.def says "LIBRARY ogg", which names the DLL ogg.dll
+    # internally while the file is libogg.dll, so everything linked against it
+    # fails to load. Only use the .def file for MSVC; MinGW exports all symbols.
+    sed -i.bak 's/^if(WIN32 AND BUILD_SHARED_LIBS)$/if(MSVC AND BUILD_SHARED_LIBS)/' "$src/libogg/CMakeLists.txt"
+    rm -f "$src/libogg/CMakeLists.txt.bak"
+fi
 cmake_build libogg -DINSTALL_DOCS=OFF
 if [ "$target_system" = Windows ]; then
     # libvorbis passes its MSVC-only win32/*.def export files to every WIN32
@@ -274,6 +281,15 @@ cmake_build fluidsynth \
     -Denable-libsndfile=OFF -Denable-opensles=OFF -Denable-portaudio=OFF \
     -Denable-waveout=OFF -Denable-dsound=OFF -Denable-wasapi=OFF -Denable-coreaudio=OFF \
     -Denable-coremidi=OFF -Denable-midishare=OFF -Denable-oboe=OFF
+fi
+
+if [ "$target_system" = Windows ] && command -v "${cc%gcc}objdump" >/dev/null; then
+    # Each DLL must carry its own file name internally, or importers can't find it.
+    for dll in "$prefix"/bin/*.dll; do
+        [ -e "$dll" ] || continue
+        iname=$("${cc%gcc}objdump" -p "$dll" | sed -n 's/^Name[[:space:]]*[0-9a-f]* //p' | head -n1)
+        [ "$iname" = "$(basename "$dll")" ] || echo "warning: $(basename "$dll") is named $iname internally"
+    done
 fi
 
 log "done"
