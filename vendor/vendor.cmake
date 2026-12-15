@@ -1,4 +1,4 @@
-# Vendored libraries are linked statically.
+# Vendored sdl12-compat is linked statically (except on Windows); SDL_mixer is shared.
 # Shared by d1/ and d2/: builds the vendored SDL 1.2 pieces when requested.
 # Include after the options are declared and before any find_package(SDL).
 set(DXX_VENDOR_DIR "${CMAKE_CURRENT_LIST_DIR}")
@@ -35,6 +35,9 @@ function(dxx_copy_vendor_dlls target)
     if(WIN32 AND VENDORED_SDL12_COMPAT)
         list(APPEND _dlls "$<TARGET_FILE:SDL>")  # SDL.dll (sdl12-compat)
     endif()
+    if(WIN32 AND SDLMIXER)
+        list(APPEND _dlls "$<TARGET_FILE:SDL_mixer-1.2-cmake>")  # SDL_mixer (shared)
+    endif()
     if(_dlls)
         add_custom_command(TARGET ${target} POST_BUILD
             COMMAND ${CMAKE_COMMAND} -E copy_if_different ${_dlls} "$<TARGET_FILE_DIR:${target}>"
@@ -59,7 +62,7 @@ if(VENDORED_SDL12_COMPAT)
 endif()
 
 if(SDLMIXER)
-    set(SDL_MIXER_STATIC ON CACHE BOOL "" FORCE)
+    set(SDL_MIXER_STATIC OFF CACHE BOOL "" FORCE)
     add_subdirectory("${DXX_VENDOR_DIR}/SDL_Mixer-1.2-cmake" "${CMAKE_BINARY_DIR}/vendor/SDL_Mixer-1.2-cmake")
     set(SDL_MIXER_LIBRARY SDL_mixer-1.2-cmake)
 endif()
