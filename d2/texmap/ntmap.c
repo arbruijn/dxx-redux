@@ -132,8 +132,8 @@ void init_interface_vars_to_assembler(void)
 	}
 	MALLOC(y_pointers, int, bp->bm_h);
 
-	//	If bytes_per_row has changed, create new table of pointers.
-	if (bytes_per_row != (int) bp->bm_rowsize) {
+	//	y_pointers is reallocated above, so it must be refilled on every call.
+	{
 		int	y_val, i;
 
 		bytes_per_row = (int) bp->bm_rowsize;
