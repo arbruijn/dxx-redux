@@ -99,6 +99,7 @@ if [ -n "${CMAKE_TOOLCHAIN_FILE:-}" ]; then
 else
     prefix=${DEPS_PREFIX:-$deps/install}
     bsuf=
+    host=
 fi
 
 if [ $clean -eq 1 ]; then
@@ -241,7 +242,11 @@ cmake_build() {
     cmake --install "$src/$name/dxx-build$bsuf"
 }
 
-cmake_build sdl2 -DSDL_TEST=OFF -DSDL_TESTS=OFF
+sdl_opts=""
+if [ "$host" = "i586-w64-mingw32" ]; then
+    sdl_opts="-DSDL_SSE=OFF -DSDL_SSE2=OFF -DSDL_SSE3=OFF"
+fi
+cmake_build sdl2 -DSDL_TEST=OFF -DSDL_TESTS=OFF $sdl_opts
 cmake_build zlib -DZLIB_BUILD_TESTING=OFF -DZLIB_BUILD_STATIC=OFF -DZLIB_BUILD_SHARED=ON
 cmake_build libpng -DPNG_SHARED=ON -DPNG_STATIC=OFF -DPNG_TESTS=OFF -DPNG_TOOLS=OFF \
     -DPNG_FRAMEWORK=OFF
