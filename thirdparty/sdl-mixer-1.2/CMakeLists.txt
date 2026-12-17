@@ -39,6 +39,7 @@ add_library(sdl-mixer-1.2 ${SDL_MIXER_LIBTYPE}
 add_library(sdl-mixer-1.2::sdl-mixer-1.2 ALIAS sdl-mixer-1.2)
 
 find_package(SDL 1.2 REQUIRED)
+find_package(Threads REQUIRED)
 
 find_package(PkgConfig QUIET)
 
