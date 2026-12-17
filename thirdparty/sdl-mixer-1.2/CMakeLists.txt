@@ -63,9 +63,19 @@ dxx_find_codec(SDL_MIXER_VORBISFILE Vorbis Vorbis::vorbisfile VORBISFILE vorbisf
 dxx_find_codec(SDL_MIXER_FLAC FLAC FLAC::FLAC FLAC flac)
 dxx_find_codec(SDL_MIXER_MPG123 mpg123 MPG123::libmpg123 LIBMPG123 libmpg123)
 
-# MIDI playback (FluidSynth) is required, except on Windows where it is not
-# used at all (a host FluidSynth must not leak into a cross build).
-if(NOT WIN32)
+# MIDI playback uses the native macOS implementation on Apple platforms.
+if(APPLE)
+	target_sources(sdl-mixer-1.2 PRIVATE
+		native_midi/native_midi_macosx.c)
+	target_include_directories(sdl-mixer-1.2 PRIVATE
+		native_midi)
+	target_compile_definitions(sdl-mixer-1.2 PRIVATE
+		MID_MUSIC USE_NATIVE_MIDI)
+	target_link_libraries(sdl-mixer-1.2 PUBLIC
+		"-framework AudioToolbox")
+elseif(NOT WIN32)
+	# FluidSynth is required on non-Windows, non-macOS platforms (a host
+	# FluidSynth must not leak into a cross build).
 	dxx_find_codec(SDL_MIXER_FLUIDSYNTH FluidSynth FluidSynth::libfluidsynth FLUIDSYNTH fluidsynth)
 endif()
 # The *_DYNAMIC macros (OGG_DYNAMIC, FLAC_DYNAMIC, MPG123_DYNAMIC,
