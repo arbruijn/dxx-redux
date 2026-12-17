@@ -62,4 +62,4 @@ d*x-rebirth
 /*/out/install
 
 # fetch-deps.sh output
-vendor/deps/
+thirdparty/deps/

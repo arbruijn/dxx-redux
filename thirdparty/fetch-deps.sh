@@ -1,22 +1,22 @@
 #!/usr/bin/env bash
 # Download (and optionally build) known-good releases of SDL2, libogg,
 # libvorbis (vorbisfile), FLAC, mpg123, FluidSynth, PhysFS, zlib, libpng and GLEW into
-# vendor/deps.
+# thirdparty/deps.
 #
-#   vendor/fetch-deps.sh            download + unpack sources only
-#   vendor/fetch-deps.sh --build    download, then build and install everything
-#   vendor/fetch-deps.sh --clean    delete the install dir (vendor/deps/install) and all
+#   thirdparty/fetch-deps.sh            download + unpack sources only
+#   thirdparty/fetch-deps.sh --build    download, then build and install everything
+#   thirdparty/fetch-deps.sh --clean    delete the install dir (thirdparty/deps/install) and all
 #                                   build products, keeping the downloaded and unpacked
 #                                   sources, and exit; with --build, clean first and
 #                                   then rebuild
-#   vendor/fetch-deps.sh --latest   use the newest upstream releases instead of
+#   thirdparty/fetch-deps.sh --latest   use the newest upstream releases instead of
 #                                   the pinned versions below (combine with --build)
 #
-# Sources go to   vendor/deps/src/
-# Install prefix  vendor/deps/install/   (override: DEPS_PREFIX=/some/dir)
-#                 vendor/deps/install-<triplet>/ when cross compiling
+# Sources go to   thirdparty/deps/src/
+# Install prefix  thirdparty/deps/install/   (override: DEPS_PREFIX=/some/dir)
+#                 thirdparty/deps/install-<triplet>/ when cross compiling
 #
-# When vendor/deps/install exists, vendor/vendor.cmake adds it to
+# When thirdparty/deps/install exists, thirdparty/thirdparty.cmake adds it to
 # CMAKE_PREFIX_PATH / PKG_CONFIG_PATH / the build RPATH, so the d1/ and d2/
 # CMake builds pick the libraries up automatically (remove the directory to
 # go back to the system libraries).
