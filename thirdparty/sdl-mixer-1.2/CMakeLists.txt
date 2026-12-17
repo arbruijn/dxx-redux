@@ -77,6 +77,14 @@ if(SDL_MIXER_FLUIDSYNTH)
 	target_compile_definitions(sdl-mixer-1.2 PRIVATE
 		MID_MUSIC USE_FLUIDSYNTH_MIDI)
 	target_link_libraries(sdl-mixer-1.2 PUBLIC ${SDL_MIXER_FLUIDSYNTH})
+	if(APPLE AND TARGET FluidSynth::libfluidsynth)
+		get_target_property(_fluidsynth_framework FluidSynth::libfluidsynth FRAMEWORK)
+		if(_fluidsynth_framework)
+			get_filename_component(_fluidsynth_prefix "${FluidSynth_DIR}/../../../" ABSOLUTE)
+			target_include_directories(sdl-mixer-1.2 PRIVATE
+				"${_fluidsynth_prefix}/Library/Frameworks/FluidSynth.framework/Headers")
+		endif()
+	endif()
 endif()
 
 target_include_directories(sdl-mixer-1.2 PRIVATE ${SDL_INCLUDE_DIRS})
