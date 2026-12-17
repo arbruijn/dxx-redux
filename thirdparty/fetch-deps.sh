@@ -31,7 +31,7 @@
 # can find each other. Use a separate DEPS_PREFIX / DEPS_DIR for
 # cross builds so they don't mix with native ones. FluidSynth also needs a
 # cross-built glib, which this script doesn't provide; it is skipped
-# automatically when the toolchain targets Windows.
+# automatically when the toolchain targets Windows or macOS.
 #
 # Build requirements: curl, tar (xz, bz2), cmake, make or ninja, a C/C++
 # compiler. FluidSynth additionally needs the glib-2.0
@@ -78,6 +78,7 @@ command -v curl >/dev/null || die "curl is required"
 command -v tar >/dev/null || die "tar is required"
 
 target_system=
+host_system=$(uname -s)
 # Cross compiling: wrap the toolchain file so the install prefix is searched
 # (toolchains usually restrict find_*() to CMAKE_FIND_ROOT_PATH).
 tc=()
@@ -161,7 +162,9 @@ download() {
 }
 
 want_fluid=1
-[ "$target_system" = Windows ] && want_fluid=0
+case "${target_system:-$host_system}" in
+    Windows|Darwin) want_fluid=0 ;;
+esac
 
 # --- resolve versions and download -------------------------------------------
 
@@ -186,14 +189,15 @@ resolve ogg "${LIBOGG_VERSION:-}" $PINNED_LIBOGG latest_from_index https://downl
 resolve vorbis "${LIBVORBIS_VERSION:-}" $PINNED_LIBVORBIS latest_from_index https://downloads.xiph.org/releases/vorbis/ libvorbis- .tar.xz
 resolve flac "${FLAC_VERSION:-}" $PINNED_FLAC latest_from_index https://downloads.xiph.org/releases/flac/ flac- .tar.xz
 resolve mpg123 "${MPG123_VERSION:-}" $PINNED_MPG123 latest_from_index https://mpg123.de/download/ mpg123- .tar.bz2
-resolve fluid "${FLUIDSYNTH_VERSION:-}" $PINNED_FLUIDSYNTH fluid_latest
+fluid=disabled
+[ $want_fluid -eq 0 ] || resolve fluid "${FLUIDSYNTH_VERSION:-}" $PINNED_FLUIDSYNTH fluid_latest
 resolve physfs "${PHYSFS_VERSION:-}" $PINNED_PHYSFS physfs_latest
 resolve zlib "${ZLIB_VERSION:-}" $PINNED_ZLIB zlib_latest
 resolve png "${LIBPNG_VERSION:-}" $PINNED_LIBPNG png_latest
 resolve glew "${GLEW_VERSION:-}" $PINNED_GLEW glew_latest
 
 echo "SDL2 $sdl2, libogg $ogg, libvorbis $vorbis, FLAC $flac, mpg123 $mpg123, FluidSynth $fluid, PhysFS $physfs, zlib $zlib, libpng $png, GLEW $glew"
-[ $want_fluid -eq 1 ] || echo "(FluidSynth is skipped for Windows targets)"
+[ $want_fluid -eq 1 ] || echo "(FluidSynth is skipped for Windows and macOS targets)"
 
 download sdl2 "https://github.com/libsdl-org/SDL/releases/download/release-$sdl2/SDL2-$sdl2.tar.gz"
 download libogg "https://downloads.xiph.org/releases/ogg/libogg-$ogg.tar.xz"
