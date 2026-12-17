@@ -3,6 +3,13 @@
 # Include after the options are declared and before any find_package(SDL).
 set(DXX_VENDOR_DIR "${CMAKE_CURRENT_LIST_DIR}")
 
+# sdl12-compat contains macOS Objective-C sources. Enable the language here,
+# at the common parent directory, so CMake initializes its compiler rules
+# before the nested targets are added.
+if(APPLE)
+    enable_language(OBJC)
+endif()
+
 # Libraries built by thirdparty/fetch-deps.sh --build (SDL2, ogg, vorbisfile, flac,
 # mpg123, fluidsynth, physfs, zlib, libpng, glew) are used in preference to the system ones when present.
 set(DXX_VENDOR_DEPS_PREFIX "${DXX_VENDOR_DIR}/deps/install")
