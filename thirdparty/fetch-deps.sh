@@ -226,7 +226,8 @@ command -v ninja >/dev/null && gen=(-G Ninja)
 cmake_build() {
     local name=$1; shift
     log "building $name"
-    cmake -S "$src/$name/${SRC_SUBDIR:-.}" -B "$src/$name/dxx-build$bsuf" "${gen[@]}" \
+    cmake -S "$src/$name/${SRC_SUBDIR:-.}" -B "$src/$name/dxx-build$bsuf" \
+        ${gen[@]+"${gen[@]}"} \
         -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_INSTALL_PREFIX="$prefix" \
         -DCMAKE_INSTALL_LIBDIR=lib \
