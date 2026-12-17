@@ -5,12 +5,12 @@ Used by the d1/ and d2/ CMake builds (see `vendor/vendor.cmake`).
 | Directory | Upstream | Commit |
 |-----------|----------|--------|
 | sdl12-compat | https://github.com/libsdl-org/sdl12-compat | e5fdbd3fe054f19ffe410275435e38ad17ac2bee |
-| SDL_Mixer-1.2-cmake | https://github.com/arbruijn/SDL_Mixer-1.2-cmake | acd9045c001d85ff8997f4570862a41741ed2a76 |
+| sdl-mixer-1.2 | https://github.com/arbruijn/sdl-mixer-1.2 | acd9045c001d85ff8997f4570862a41741ed2a76 |
 
 sdl12-compat has its `test/` and `build-scripts/` directories removed, and the fake CD-ROM audio support (MP3 player, `dr_mp3.h`) removed;
 the SDL_CD* functions remain as stubs that report no drives.
 
-SDL_Mixer-1.2-cmake has the bundled third-party trees (`external/`), the
+sdl-mixer-1.2 has the bundled third-party trees (`external/`), the
 Xcode/VisualC project files, the autoconf build (`configure`, `acinclude`,
 `build-scripts`, ...), the bundled Timidity (and its code in `music.c`) and some
 binary archives removed, since the CMake
