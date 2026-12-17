@@ -17,7 +17,7 @@
 #                 thirdparty/deps/install-<triplet>/ when cross compiling
 #
 # When thirdparty/deps/install exists, thirdparty/thirdparty.cmake adds it to
-# CMAKE_PREFIX_PATH / PKG_CONFIG_PATH / the build RPATH, so the d1/ and d2/
+# CMAKE_PREFIX_PATH / the build RPATH, so the d1/ and d2/
 # CMake builds pick the libraries up automatically (remove the directory to
 # go back to the system libraries).
 #
@@ -34,7 +34,7 @@
 # automatically when the toolchain targets Windows.
 #
 # Build requirements: curl, tar (xz, bz2), cmake, make or ninja, a C/C++
-# compiler and pkg-config. FluidSynth additionally needs the glib-2.0
+# compiler. FluidSynth additionally needs the glib-2.0
 # development files from the system (libglib2.0-dev).
 
 set -euo pipefail
@@ -215,10 +215,8 @@ fi
 # --- build -------------------------------------------------------------------
 
 command -v cmake >/dev/null || die "cmake is required for --build"
-command -v pkg-config >/dev/null || die "pkg-config is required for --build"
 
 mkdir -p "$prefix"
-export PKG_CONFIG_PATH="$prefix/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
 export CMAKE_PREFIX_PATH="$prefix${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}"
 gen=()
 command -v ninja >/dev/null && gen=(-G Ninja)

@@ -13,8 +13,8 @@ the SDL_CD* functions remain as stubs that report no drives.
 sdl-mixer-1.2 has the bundled third-party trees (`external/`), the
 Xcode/VisualC project files, the autoconf build (`configure`, `acinclude`,
 `build-scripts`, ...), the bundled Timidity (and its code in `music.c`) and some
-binary archives removed, since the CMake
-build uses system libraries (pkg-config) instead.
+binary archives removed, since the CMake build uses CMake package discovery
+when available and pkg-config as a fallback.
 
 Options (d1 and d2): `VENDORED_SDL12_COMPAT` builds SDL 1.2 on top of SDL2
 using sdl12-compat (default ON). SDL_mixer 1.2 is always built from source when `SDLMIXER`
