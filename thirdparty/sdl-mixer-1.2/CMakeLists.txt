@@ -43,7 +43,7 @@ find_package(Threads REQUIRED)
 
 find_package(PkgConfig QUIET)
 
-# Prefer CMake package targets from fetch-deps.sh, but support system codec
+# Prefer CMake package targets from fetch-deps.cmake, but support system codec
 # development packages that only provide pkg-config metadata.
 function(dxx_find_codec out_var cmake_package cmake_target pkg_var pkg_module)
 	find_package(${cmake_package} CONFIG QUIET)
