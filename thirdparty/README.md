@@ -26,8 +26,11 @@ sdl12-compat still loads the SDL2 shared library at runtime.
 
 ## Newer SDL2 / codec libraries
 
-`thirdparty/fetch-deps.sh` downloads pinned versions of SDL2, libogg, libvorbis, FLAC,
-mpg123, FluidSynth, PhysFS, zlib, libpng and GLEW into `thirdparty/deps/src` (`--latest` uses the newest upstream releases); with `--build` it also
-builds and installs them into `thirdparty/deps/install`. If that directory exists
+`thirdparty/fetch-deps.cmake` downloads pinned versions of SDL2, libogg, libvorbis, FLAC,
+mpg123, FluidSynth, PhysFS, zlib, libpng and GLEW into `thirdparty/deps/src`; with
+`--build` it also builds and installs them into `thirdparty/deps/install`. Run it
+with `cmake -P thirdparty/fetch-deps.cmake -- --build` (the `.sh` file is a Unix
+compatibility wrapper). If that directory exists
 the d1/d2 CMake builds use it instead of the system libraries (delete it to
-go back; `fetch-deps.sh --clean` does that and also removes build directories). `thirdparty/deps` is git-ignored.
+go back; `cmake -P thirdparty/fetch-deps.cmake -- --clean` does that and also
+removes build directories). `thirdparty/deps` is git-ignored.

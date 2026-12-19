@@ -10,11 +10,11 @@ if(APPLE)
     enable_language(OBJC)
 endif()
 
-# Libraries built by thirdparty/fetch-deps.sh --build (SDL2, ogg, vorbisfile, flac,
+# Libraries built by thirdparty/fetch-deps.cmake -- --build (SDL2, ogg, vorbisfile, flac,
 # mpg123, fluidsynth, physfs, zlib, libpng, glew) are used in preference to the system ones when present.
 set(DXX_VENDOR_DEPS_PREFIX "${DXX_VENDOR_DIR}/deps/install")
 if(CMAKE_CROSSCOMPILING AND CMAKE_C_COMPILER)
-    # fetch-deps.sh installs cross builds into install-<compiler triplet>
+    # fetch-deps.cmake installs cross builds into install-<compiler triplet>
     get_filename_component(_dxx_cc "${CMAKE_C_COMPILER}" NAME)
     string(REGEX REPLACE "(-gcc|-cc|-clang)(\\.exe)?$" "" _dxx_triplet "${_dxx_cc}")
     set(DXX_VENDOR_DEPS_PREFIX "${DXX_VENDOR_DIR}/deps/install-${_dxx_triplet}")
@@ -26,7 +26,7 @@ if(IS_DIRECTORY "${DXX_VENDOR_DEPS_PREFIX}")
     list(APPEND CMAKE_BUILD_RPATH "${DXX_VENDOR_DEPS_PREFIX}/lib")
 endif()
 
-# Windows: the shared libraries built by fetch-deps.sh (DLLs in <prefix>/bin)
+# Windows: the shared libraries built by fetch-deps.cmake (DLLs in <prefix>/bin)
 # have to sit next to the executable.
 set(DXX_VENDOR_DLLS "")
 if(WIN32 AND IS_DIRECTORY "${DXX_VENDOR_DEPS_PREFIX}/bin")
