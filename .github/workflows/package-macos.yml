@@ -17,6 +17,7 @@ jobs:
     runs-on: macos-26-intel
     env:
       MACOSX_DEPLOYMENT_TARGET: 10.14
+      MAKEFLAGS: -j4
     steps:
       - name: Clone repository
         uses: actions/checkout@v7
