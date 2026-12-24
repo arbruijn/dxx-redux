@@ -296,10 +296,10 @@ function(build_dependency name)
         "${CMAKE_COMMAND}" -S "${source_dir}" -B "${build_dir}"
         ${generator_args}
         -DCMAKE_BUILD_TYPE=Release
-        -DCMAKE_INSTALL_PREFIX="${prefix}"
+        "-DCMAKE_INSTALL_PREFIX=${prefix}"
         -DCMAKE_INSTALL_LIBDIR=lib
-        -DCMAKE_PREFIX_PATH="${prefix}"
-        -DCMAKE_INSTALL_RPATH="${prefix}/lib"
+        "-DCMAKE_PREFIX_PATH=${prefix}"
+        "-DCMAKE_INSTALL_RPATH=${prefix}/lib"
         -DCMAKE_POLICY_VERSION_MINIMUM=3.5
         -DBUILD_SHARED_LIBS=ON
         ${toolchain_args}
