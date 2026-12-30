@@ -440,6 +440,8 @@ void piggy_init_pigfile(char *filename)
 	strncpy(Current_pigfile,filename,sizeof(Current_pigfile));
 
 	N_bitmaps = PHYSFSX_readInt(Piggy_fp);
+	if (N_bitmaps > MAX_BITMAP_FILES - 1)	// bitmap 0 is reserved
+		Error("Too many bitmaps (%d) in <%s>.  Max is %d.", N_bitmaps, filename, MAX_BITMAP_FILES - 1);
 
 	header_size = N_bitmaps * sizeof(DiskBitmapHeader);
 
@@ -551,6 +553,8 @@ void piggy_new_pigfile(char *pigname)
 	if (Piggy_fp) {
 
 		N_bitmaps = PHYSFSX_readInt(Piggy_fp);
+		if (N_bitmaps > MAX_BITMAP_FILES - 1)	// bitmap 0 is reserved
+			Error("Too many bitmaps (%d) in <%s>.  Max is %d.", N_bitmaps, pigname, MAX_BITMAP_FILES - 1);
 
 		header_size = N_bitmaps * sizeof(DiskBitmapHeader);
 

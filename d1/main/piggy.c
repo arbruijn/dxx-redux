@@ -388,6 +388,11 @@ int properties_init()
 	N_sounds = PHYSFSX_readInt(Piggy_fp);
 	size -= sizeof(int);
 
+	if (N_bitmaps > MAX_BITMAP_FILES - 1)	// bitmap 0 is reserved
+		Error("Too many bitmaps (%d) in <" DEFAULT_PIGFILE_REGISTERED ">.  Max is %d.", N_bitmaps, MAX_BITMAP_FILES - 1);
+	if (!MacPig && N_sounds > MAX_SOUND_FILES)
+		Error("Too many sounds (%d) in <" DEFAULT_PIGFILE_REGISTERED ">.  Max is %d.", N_sounds, MAX_SOUND_FILES);
+
 	header_size = (N_bitmaps*sizeof(DiskBitmapHeader)) + (N_sounds*sizeof(DiskSoundHeader));
 
 	for (i=0; i<N_bitmaps; i++ ) {
